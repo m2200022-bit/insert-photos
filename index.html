@@ -568,7 +568,11 @@ const FRAMES=[
  {id:'polaroid',name:'البطاقة الفورية'},{id:'film',name:'شريط الفيلم'},{id:'classic',name:'الكلاسيكي المذهّب'},
  {id:'stamp',name:'الطابع'},{id:'ticket',name:'الزوايا المقعّرة'},{id:'offset',name:'الخط المُزاح'},
  {id:'plate',name:'اللوحة السفلية'},{id:'mashrabiya',name:'المشربية'},{id:'brackets',name:'الأقواس'},
- {id:'gradient',name:'المتدرّج'},{id:'kufic',name:'الكوفي المربع'},{id:'medallion',name:'الميدالية'}
+ {id:'gradient',name:'المتدرّج'},{id:'kufic',name:'الكوفي المربع'},{id:'medallion',name:'الميدالية'},
+ {id:'g-step',name:'الدرجات المتناظرة',rep:1},{id:'g-tri',name:'المثلثات الزاوية',rep:1},{id:'g-bar',name:'الشريط الجانبي',rep:1},
+ {id:'g-dots',name:'شبكة النقاط',rep:1},{id:'g-hexc',name:'خلية السداسيات',rep:1},{id:'g-chev',name:'الأسهم المتتابعة',rep:1},
+ {id:'g-blue',name:'المخطط الهندسي',rep:1},{id:'g-hatch',name:'الحزام المخطّط',rep:1},{id:'g-split',name:'الزاويتان المتقابلتان',rep:1},
+ {id:'g-rhomb',name:'سلسلة المعيّنات',rep:1},{id:'g-depth',name:'البعد الثالث',rep:1},{id:'g-csq',name:'المربعات الزاوية',rep:1}
 ];
 function stampP(b,r){const {x,y,w,h}=b;const p=new Path2D();const nx=Math.max(3,Math.round(w/(r*3.2))),ny=Math.max(3,Math.round(h/(r*3.2)));const sx=w/nx,sy=h/ny;
   p.moveTo(x,y);for(let i=0;i<nx;i++){const cx=x+sx*(i+.5);p.lineTo(cx-r,y);p.arc(cx,y,r,Math.PI,0,true)}p.lineTo(x+w,y);
@@ -581,7 +585,7 @@ function ticketP(b,R){const {x,y,w,h}=b;R=Math.min(R,w/3,h/3);const p=new Path2D
 FRAMES.push(...PF.map(([id,name])=>({id,name,premium:true})));
 function drawFrame(ctx,b,f,im,u){
   if(PFMAP[f.type]){drawPremium(ctx,b,f,im,u,PFMAP[f.type]);return}
-  const t=Math.max(0.6,f.thick*u), c=f.corner*u, sh=f.shadow, m=Math.max(t*1.4,1.1*u);
+  const t=Math.max(0.6,f.thick*u), c=f.corner*u, sh=f.shadow, m=Math.max(t*1.4,1.1*u);const mn=Math.min(b.w,b.h);
   const W='#FFFFFF';
   switch(f.type){
   case 'cut':{
@@ -727,6 +731,53 @@ function drawFrame(ctx,b,f,im,u){
     for(let x=b.x+bw*1.6;x<b.x+b.w-bw*1.6;x+=bw*1.3){ctx.fillRect(x,b.y+bw/2-q/2,q,q);ctx.fillRect(x,b.y+b.h-bw/2-q/2,q,q)}
     for(let y=b.y+bw*1.6;y<b.y+b.h-bw*1.6;y+=bw*1.3){ctx.fillRect(b.x+bw/2-q/2,y,q,q);ctx.fillRect(b.x+b.w-bw/2-q/2,y,q,q)}
     [[b.x,b.y],[b.x+b.w-bw*1.3,b.y],[b.x,b.y+b.h-bw*1.3],[b.x+b.w-bw*1.3,b.y+b.h-bw*1.3]].forEach(([x,y])=>{const s=bw*1.3;ctx.fillStyle=f.c3;ctx.fillRect(x,y,s,s);ctx.fillStyle=f.c1;ctx.fillRect(x+s*0.2,y+s*0.2,s*0.6,s*0.6);ctx.fillStyle=f.c3;ctx.fillRect(x+s*0.38,y+s*0.38,s*0.24,s*0.24)});break;}
+  case 'g-step':{const s=Math.max(c*0.9,mn*0.055);const st=(bb,k)=>{const {x,y,w,h}=bb;const q=[[x+k*2,y],[x+w-k*2,y],[x+w-k*2,y+k],[x+w-k,y+k],[x+w-k,y+k*2],[x+w,y+k*2],[x+w,y+h-k*2],[x+w-k,y+h-k*2],[x+w-k,y+h-k],[x+w-k*2,y+h-k],[x+w-k*2,y+h],[x+k*2,y+h],[x+k*2,y+h-k],[x+k,y+h-k],[x+k,y+h-k*2],[x,y+h-k*2],[x,y+k*2],[x+k,y+k*2],[x+k,y+k],[x+k*2,y+k]];const p=new Path2D();q.forEach((v,j)=>j?p.lineTo(v[0],v[1]):p.moveTo(v[0],v[1]));p.closePath();return p};
+    fillS(ctx,st(b,s),f.c1,sh,u);const i1=ins(b,t*1.3);ctx.fillStyle=W;ctx.fill(st(i1,s));strokeP(ctx,st(ins(b,t*1.3+m*0.5),s),f.c3,Math.max(0.6,t*0.45));
+    const ip=ins(b,t*1.3+m*1.1);drawPhoto(ctx,st(ip,s*0.6),ip,im);break;}
+  case 'g-tri':{const P0=ins(b,t*0.4);fillS(ctx,RR(P0,0),W,sh,u);const k=mn*0.34,pd=Math.max(t+m*1.4,mn*0.08);const ip=ins(P0,pd);
+    const tri=(a,b2,c2,col)=>{const p=new Path2D();p.moveTo(a[0],a[1]);p.lineTo(b2[0],b2[1]);p.lineTo(c2[0],c2[1]);p.closePath();ctx.fillStyle=col;ctx.fill(p)};
+    const band=new Path2D();band.addPath(RR(P0,0));band.addPath(RR(ins(ip,-m*0.35),0));ctx.save();ctx.clip(band,'evenodd');const R=P0.x+P0.w,Bt=P0.y+P0.h;
+    tri([R,P0.y],[R-k,P0.y],[R,P0.y+k],f.c1);tri([R,P0.y],[R-k*0.55,P0.y],[R,P0.y+k*0.55],f.c3);
+    tri([P0.x,Bt],[P0.x+k,Bt],[P0.x,Bt-k],f.c2);tri([P0.x,Bt],[P0.x+k*0.55,Bt],[P0.x,Bt-k*0.55],f.c3);ctx.restore();
+    strokeP(ctx,RR(P0,0),f.c1,Math.max(0.6,t*0.5));strokeP(ctx,RR(ins(ip,-m*0.35),0),f.c3,Math.max(0.5,t*0.4));drawPhoto(ctx,RR(ip,0),ip,im);break;}
+  case 'g-bar':{const bw=Math.max(t*3.2,mn*0.05);fillS(ctx,RR(b,0),W,sh,u);strokeP(ctx,RR(ins(b,t*0.3),0),f.c1,Math.max(0.6,t*0.5));
+    ctx.fillStyle=f.c1;ctx.fillRect(b.x+b.w-bw,b.y,bw,b.h);ctx.fillStyle=f.c3;ctx.fillRect(b.x+b.w-bw-Math.max(0.8,t*0.9)-t*0.6,b.y,Math.max(0.6,t*0.6),b.h);
+    ctx.fillStyle=f.c2;ctx.fillRect(b.x,b.y+b.h-Math.max(t*1.4,u*0.9),b.w*0.38,Math.max(t*1.4,u*0.9));
+    const pd=t+m*1.2;const ip={x:b.x+pd,y:b.y+pd,w:b.w-bw-t*2-pd*1.6,h:b.h-pd*2};drawPhoto(ctx,RR(ip,0),ip,im);break;}
+  case 'g-dots':{fillS(ctx,RR(b,u*0.6),W,sh,u);const pd=Math.max(t+m*1.6,mn*0.085),ip=ins(b,pd);const k=mn*0.36,gap=Math.max(u*1.3,pd*0.36),r=Math.max(0.5,gap*0.2);
+    const band=new Path2D();band.addPath(RR(b,0));band.addPath(RR(ins(ip,-m*0.4),0));ctx.save();ctx.clip(band,'evenodd');ctx.fillStyle=f.c2;
+    for(let a=0;a*gap<k;a++)for(let j=0;(a+j)*gap<k;j++){ctx.beginPath();ctx.arc(b.x+b.w-gap*0.9-a*gap,b.y+gap*0.9+j*gap,r,0,7);ctx.fill();ctx.beginPath();ctx.arc(b.x+gap*0.9+a*gap,b.y+b.h-gap*0.9-j*gap,r,0,7);ctx.fill()}ctx.restore();
+    strokeP(ctx,RR(ins(b,t*0.5),u*0.5),f.c1,Math.max(0.6,t*0.9));strokeP(ctx,RR(ins(ip,-m*0.4),0),f.c3,Math.max(0.5,t*0.4));drawPhoto(ctx,RR(ip,0),ip,im);break;}
+  case 'g-hexc':{const hx=(cx,cy,r)=>{const p=new Path2D();for(let j=0;j<6;j++){const a=Math.PI/180*(60*j-30);const X=cx+r*Math.cos(a),Y=cy+r*Math.sin(a);j?p.lineTo(X,Y):p.moveTo(X,Y)}p.closePath();return p};
+    const r=mn*0.05,B=ins(b,r*0.9);fillS(ctx,RR(B,0),W,sh,u);strokeP(ctx,RR(B,0),f.c1,Math.max(0.6,t*0.8));const ip=ins(B,t+m*1.1);drawPhoto(ctx,RR(ip,0),ip,im);
+    const dx=r*Math.sqrt(3),dy=r*1.5;const cl=[[0,0,f.c1],[dx,0,f.c3],[dx/2,dy,f.c2],[dx*2,0,null],[dx*1.5,dy,null],[0,dy*2,null]];
+    const dr=(ox,oy,sx,sy)=>cl.forEach(([x,y,col])=>{const p=hx(ox+sx*x,oy+sy*y,r*0.9);if(col){ctx.fillStyle=col;ctx.fill(p)}else{ctx.fillStyle=W;ctx.fill(p);strokeP(ctx,p,f.c1,Math.max(0.6,t*0.5))}});
+    dr(B.x+B.w-r*0.2,B.y+r*0.2,-1,1);dr(B.x+r*0.2,B.y+B.h-r*0.2,1,-1);break;}
+  case 'g-chev':{const s=Math.max(u*1.4,mn*0.032),lw=Math.max(0.8,s*0.3);const pd=t+Math.max(m*1.5,s*2.1);
+    fillS(ctx,RR(b,0),W,sh,u);strokeP(ctx,RR(ins(b,t*0.4),0),f.c1,Math.max(0.6,t*0.8));strokeP(ctx,RR(ins(b,pd-m*0.45),0),f.c3,Math.max(0.5,t*0.35));const ip=ins(b,pd);drawPhoto(ctx,RR(ip,0),ip,im);
+    const ch=(x,y,d,col)=>line(ctx,[[x+d*s*0.35,y-s*0.55],[x-d*s*0.25,y],[x+d*s*0.35,y+s*0.55]],col,lw);const cols=[f.c1,f.c2,f.c3];const yc=(pd-m*0.45+t*0.4)/2;
+    for(let j=0;j<3;j++){ch(b.x+b.w-pd-s*(0.8+j*1.05),b.y+yc,1,cols[j]);ch(b.x+pd+s*(0.8+j*1.05),b.y+b.h-yc,-1,cols[j])}break;}
+  case 'g-blue':{const g=mn*0.055,B=ins(b,g),lw=Math.max(0.5,t*0.45);fillS(ctx,RR(B,0),W,sh,u);strokeP(ctx,RR(B,0),f.c1,Math.max(0.6,t*0.7));strokeP(ctx,RR(ins(B,m*0.65),0),f.c2,Math.max(0.5,t*0.35));
+    const ip=ins(B,m*1.3);drawPhoto(ctx,RR(ip,0),ip,im);
+    [[B.x,B.y,-1,-1],[B.x+B.w,B.y,1,-1],[B.x+B.w,B.y+B.h,1,1],[B.x,B.y+B.h,-1,1]].forEach(([x,y,sx,sy])=>{line(ctx,[[x+sx*g*0.2,y],[x+sx*g*0.95,y]],f.c1,lw);line(ctx,[[x,y+sy*g*0.2],[x,y+sy*g*0.95]],f.c1,lw);
+      ctx.save();ctx.strokeStyle=f.c3;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x+sx*g*0.55,y+sy*g*0.55,g*0.2,0,7);ctx.stroke();ctx.restore()});
+    [[B.x+B.w/2,B.y,0,-1],[B.x+B.w/2,B.y+B.h,0,1],[B.x,B.y+B.h/2,-1,0],[B.x+B.w,B.y+B.h/2,1,0]].forEach(([x,y,sx,sy])=>{line(ctx,[[x,y],[x+sx*g*0.7,y+sy*g*0.7]],f.c3,lw);ctx.fillStyle=f.c3;ctx.fill(diaP(x,y,g*0.13,g*0.13))});break;}
+  case 'g-hatch':{const bw=Math.max(t*2.6,mn*0.05);fillS(ctx,RR(b,0),W,sh,u);const band=new Path2D();band.addPath(RR(b,0));band.addPath(RR(ins(b,bw),0));
+    ctx.save();ctx.clip(band,'evenodd');ctx.strokeStyle=f.c1;ctx.globalAlpha=0.9;ctx.lineWidth=Math.max(0.6,bw*0.17);ctx.beginPath();const stp=bw*0.5;for(let d=0;d<b.w+b.h;d+=stp){ctx.moveTo(b.x+d,b.y);ctx.lineTo(b.x+d-b.h,b.y+b.h)}ctx.stroke();ctx.restore();
+    strokeP(ctx,RR(b,0),f.c1,Math.max(0.6,t*0.6));strokeP(ctx,RR(ins(b,bw),0),f.c3,Math.max(0.6,t*0.7));const ip=ins(b,bw+m*0.8);drawPhoto(ctx,RR(ip,0),ip,im);break;}
+  case 'g-split':{const bt=Math.max(t*2,u*1.1),o=mn*0.035,L=mn*0.42;const B={x:b.x+bt,y:b.y+bt,w:b.w-bt*2-o,h:b.h-bt*2-o};
+    strokeP(ctx,RR({x:B.x+o,y:B.y+o,w:B.w,h:B.h},0),f.c3,Math.max(0.6,t*0.6));fillS(ctx,RR(B,0),W,sh,u);const ip=ins(B,m*0.9);drawPhoto(ctx,RR(ip,0),ip,im);
+    const h=bt/2;line(ctx,[[B.x+B.w-L,B.y-h],[B.x+B.w+h,B.y-h],[B.x+B.w+h,B.y+L]],f.c1,bt);line(ctx,[[B.x+L,B.y+B.h+h],[B.x-h,B.y+B.h+h],[B.x-h,B.y+B.h-L]],f.c2,bt);break;}
+  case 'g-rhomb':{const bw=Math.max(t*2.4,mn*0.045);fillS(ctx,RR(b,0),f.c1,sh,u);const inner=ins(b,bw);ctx.fillStyle=W;ctx.fill(RR(inner,0));
+    const d=bw*0.3;ctx.fillStyle=f.c3;const nx=Math.max(4,Math.round(b.w/(bw*1.15))),sx=b.w/nx;for(let j=0;j<nx;j++){const x=b.x+sx*(j+.5);ctx.fill(diaP(x,b.y+bw/2,d,d));ctx.fill(diaP(x,b.y+b.h-bw/2,d,d))}
+    const ny=Math.max(3,Math.round(b.h/(bw*1.15))),sy=b.h/ny;for(let j=1;j<ny-1;j++){const y=b.y+sy*(j+.5);ctx.fill(diaP(b.x+bw/2,y,d,d));ctx.fill(diaP(b.x+b.w-bw/2,y,d,d))}
+    strokeP(ctx,RR(ins(inner,m*0.4),0),f.c2,Math.max(0.5,t*0.4));const ip=ins(inner,m*0.85);drawPhoto(ctx,RR(ip,0),ip,im);break;}
+  case 'g-depth':{const o=mn*0.045;const B={x:b.x,y:b.y,w:b.w-o,h:b.h-o};const poly=(pts,col)=>{const p=new Path2D();pts.forEach((v,j)=>j?p.lineTo(v[0],v[1]):p.moveTo(v[0],v[1]));p.closePath();ctx.fillStyle=col;ctx.fill(p)};
+    const R=B.x+B.w,Bt=B.y+B.h;poly([[R,B.y],[R+o,B.y+o],[R+o,Bt+o],[R,Bt]],f.c1);poly([[B.x,Bt],[B.x+o,Bt+o],[R+o,Bt+o],[R,Bt]],f.c2);line(ctx,[[R,Bt],[R+o,Bt+o]],f.c3,Math.max(0.5,t*0.4));
+    fillS(ctx,RR(B,0),W,sh*0.4,u);strokeP(ctx,RR(B,0),f.c1,Math.max(0.6,t*0.8));strokeP(ctx,RR(ins(B,t+m*0.45),0),f.c3,Math.max(0.5,t*0.35));const ip=ins(B,t+m*0.9);drawPhoto(ctx,RR(ip,0),ip,im);break;}
+  case 'g-csq':{const s=Math.max(t*3,mn*0.06);const B=ins(b,s*0.5);fillS(ctx,RR(B,0),W,sh,u);strokeP(ctx,RR(B,0),f.c1,Math.max(0.6,t*0.7));strokeP(ctx,RR(ins(B,s*0.75),0),f.c3,Math.max(0.5,t*0.4));
+    const ip=ins(B,s*0.75+m*0.7);drawPhoto(ctx,RR(ip,0),ip,im);
+    [[B.x,B.y],[B.x+B.w,B.y],[B.x+B.w,B.y+B.h],[B.x,B.y+B.h]].forEach(([x,y],j)=>{ctx.fillStyle=j%2?f.c2:f.c1;ctx.fillRect(x-s/2,y-s/2,s,s);ctx.fillStyle=f.c3;ctx.fillRect(x-s*0.17,y-s*0.17,s*0.34,s*0.34)});break;}
   case 'medallion':{
     const ell=(bb)=>{const p=new Path2D();p.ellipse(bb.x+bb.w/2,bb.y+bb.h/2,Math.max(1,bb.w/2),Math.max(1,bb.h/2),0,0,Math.PI*2);return p};
     const k=t*1.6+u;const B=ins(b,k);fillS(ctx,ell(B),f.c1,sh,u);const i1=ins(B,t*1.3);ctx.fillStyle=W;ctx.fill(ell(i1));
@@ -1383,7 +1434,7 @@ async function wireTemplates(){
 /* ================= إخفاء التصاميم من المكتبات ================= */
 const LIB_KINDS={frameGal:['frame','إطار'],pnGal:['pnum','رقم صفحة'],hGal:['head','ترويسة'],bGal:['border','إطار صفحة'],shapeGal:['shape','شكل رقم'],cGal:['cover','غلاف']};
 let LIB_HIDDEN=(()=>{try{return JSON.parse(localStorage.getItem('lawh-hidden')||'{}')||{}}catch(e){return {}}})();
-const LIB_REC={frame:['executive','p01','p04','p13','p14','p18','classic','polaroid'],pnum:['hexline','q05','q02','q17','q01','pill','q13','circle'],head:['solid','h-rosettes','h-band','islamic','ribbon','h-lanterns','underline','h-diag'],border:['corners','double','ornate','islamic','single','none','thickthin','kufic']};const LIB_ALL={};
+const LIB_REC={frame:['g-step','g-tri','g-bar','g-dots','g-hexc','g-chev','g-blue','g-hatch','g-split','g-rhomb','g-depth','g-csq','executive','p01','p04','p13','p14','p18','classic','polaroid'],pnum:['hexline','q05','q02','q17','q01','pill','q13','circle'],head:['solid','h-rosettes','h-band','islamic','ribbon','h-lanterns','underline','h-diag'],border:['corners','double','ornate','islamic','single','none','thickthin','kufic']};const LIB_ALL={};
 let LIB_FAV=(()=>{try{return JSON.parse(localStorage.getItem('lawh-fav')||'{}')||{}}catch(e){return {}}})();const LIB_ONLY={};
 function favSave(){try{localStorage.setItem('lawh-fav',JSON.stringify(LIB_FAV))}catch(e){}libTouched()}
 function libSave(){try{localStorage.setItem('lawh-hidden',JSON.stringify(LIB_HIDDEN))}catch(e){}libTouched();persist()}
@@ -1511,8 +1562,9 @@ function renderPanel(){
   }
   if(curTab==='frame'){const F=S.frame;
     h+=`<h2>إطارات الصور</h2><p class="hint">${FRAMES.length} تصميماً، منها إطارات فاخرة بالشرائط والمساجد والفوانيس وإطار المحراب. يبقى كل جزء من الصورة داخل الإطار دائماً.</p>
-    <div id="frameGal"><h3 style="margin:4px 0 8px;font-size:13px">الإطارات الفاخرة (${PF.length})</h3><div class="gallery">${FRAMES.filter(f=>f.premium).map(f=>`<button type="button" class="tile" data-v="${f.id}" aria-pressed="${f.id===F.type}"><canvas data-frame="${f.id}" width="200" height="160"></canvas>${f.name}</button>`).join('')}</div>
-    <h3 style="margin:16px 0 8px;font-size:13px">الإطارات الهندسية (${FRAMES.length-PF.length})</h3><div class="gallery">${FRAMES.filter(f=>!f.premium).map(f=>`<button type="button" class="tile" data-v="${f.id}" aria-pressed="${f.id===F.type}"><canvas data-frame="${f.id}" width="200" height="160"></canvas>${f.name}</button>`).join('')}</div></div>
+    <div id="frameGal"><h3 style="margin:4px 0 8px;font-size:13px">إطارات هندسية للتقارير (${FRAMES.filter(f=>f.rep).length})</h3><div class="gallery">${FRAMES.filter(f=>f.rep).map(f=>`<button type="button" class="tile" data-v="${f.id}" aria-pressed="${f.id===F.type}"><canvas data-frame="${f.id}" width="200" height="160"></canvas>${f.name}</button>`).join('')}</div>
+    <h3 style="margin:16px 0 8px;font-size:13px">الإطارات الفاخرة (${PF.length})</h3><div class="gallery">${FRAMES.filter(f=>f.premium).map(f=>`<button type="button" class="tile" data-v="${f.id}" aria-pressed="${f.id===F.type}"><canvas data-frame="${f.id}" width="200" height="160"></canvas>${f.name}</button>`).join('')}</div>
+    <h3 style="margin:16px 0 8px;font-size:13px">الإطارات الهندسية (${FRAMES.filter(f=>!f.premium&&!f.rep).length})</h3><div class="gallery">${FRAMES.filter(f=>!f.premium&&!f.rep).map(f=>`<button type="button" class="tile" data-v="${f.id}" aria-pressed="${f.id===F.type}"><canvas data-frame="${f.id}" width="200" height="160"></canvas>${f.name}</button>`).join('')}</div></div>
     <div class="sec"><h3>الألوان</h3><div class="swatches" id="pal">${PALETTES.map((p,i)=>`<button type="button" class="swatch" data-i="${i}"><i>${p.c.map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('')}</div>
     ${H.color('fC1','اللون الأساسي',F.c1)}${H.color('fC2','اللون الثانوي',F.c2)}${H.color('fC3','لون الزخرفة',F.c3)}</div>
     <div class="sec"><h3>الشكل</h3>${H.range('fT','السماكة',F,'thick',0.3,3,0.05,'ملم')}${H.range('fS','الظل',F,'shadow',0,1,0.05)}${H.range('fK','الزوايا',F,'corner',0,14,0.5,'ملم')}${H.range('fFe','تلاشي الحواف',F,'feather',0,30,1,'%')}<p class="hint" style="margin:0">يجعل حواف الصورة شفافة تدريجياً فتتداخل مع الإطار. 0 يعني بلا تلاشٍ.</p></div>`;
